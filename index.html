@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meine Mitgliedschaften</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #fafafa;
+            padding: 80px 40px 120px;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.25rem;
+            font-weight: 400;
+            margin-bottom: 80px;
+            color: #333;
+            letter-spacing: -0.5px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 80px;
+            margin-bottom: 80px;
+            text-align: center;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #888;
+            font-weight: 400;
+        }
+
+        .section {
+            margin-bottom: 80px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 24px;
+            font-weight: 500;
+        }
+
+        .add-form {
+            display: grid;
+            grid-template-columns: 1fr 140px 180px 160px auto;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .add-form input, .add-form select {
+            padding: 16px 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            color: #333;
+            background: white;
+            transition: border-color 0.2s ease;
+        }
+
+        .add-form input::placeholder {
+            color: #aaa;
+        }
+
+        .add-form input:focus, .add-form select:focus {
+            outline: none;
+            border-color: #666;
+        }
+
+        .btn-primary {
+            background: #000;
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 32px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary:hover {
+            background: #333;
+        }
+
+        .controls {
+            text-align: right;
+            margin-bottom: 24px;
+        }
+
+        .link {
+            color: #666;
+            text-decoration: underline;
+            font-size: 14px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .link:hover {
+            color: #000;
+        }
+
+        .list-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            border: 1px solid #f0f0f0;
+        }
+
+        .list-header {
+            display: grid;
+            grid-template-columns: 2fr 140px 180px 200px 100px;
+            gap: 24px;
+            padding: 24px 32px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+            font-weight: 500;
+            color: #666;
+        }
+
+        .membership-item {
+            display: grid;
+            grid-template-columns: 2fr 140px 180px 200px 100px;
+            gap: 24px;
+            align-items: center;
+            padding: 24px 32px;
+            border-bottom: 1px solid #f5f5f5;
+            background: white;
+            transition: background-color 0.2s ease;
+        }
+
+        .membership-item:last-child {
+            border-bottom: none;
+        }
+
+        .membership-item:hover {
+            background: #fbfbfb;
+        }
+
+        .membership-name {
+            font-weight: 500;
+            color: #333;
+            font-size: 15px;
+        }
+
+        .membership-cost {
+            text-align: right;
+            font-weight: 500;
+            color: #333;
+            font-size: 15px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .membership-cycle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .membership-date {
+            color: #666;
+            font-size: 14px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .due-warning {
+            color: #e74c3c;
+            font-weight: 500;
+        }
+
+        .btn-remove {
+            color: #666;
+            text-decoration: underline;
+            background: none;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 0;
+            transition: color 0.2s ease;
+            text-align: center;
+        }
+
+        .btn-remove:hover {
+            color: #000;
+        }
+
+        .empty-state {
+            padding: 80px 32px;
+            text-align: center;
+            color: #aaa;
+            font-style: italic;
+            font-size: 15px;
+        }
+
+        .total-row {
+            display: grid;
+            grid-template-columns: 2fr 140px 180px 200px 100px;
+            gap: 24px;
+            align-items: center;
+            padding: 24px 32px;
+            background: #f8f9fa;
+            border-top: 1px solid #eee;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .total-amount {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 40px 20px 80px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+                margin-bottom: 40px;
+            }
+            
+            .stats {
+                gap: 40px;
+                margin-bottom: 40px;
+            }
+            
+            .stat-number {
+                font-size: 24px;
+            }
+            
+            .section {
+                margin-bottom: 40px;
+            }
+            
+            .add-form {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            
+            .list-header {
+                display: none;
+            }
+            
+            .membership-item {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 20px 24px;
+            }
+            
+            .membership-item > div {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            
+            .membership-item > div:before {
+                content: attr(data-label);
+                font-weight: 500;
+                color: #666;
+                font-size: 13px;
+            }
+            
+            .total-row {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 20px 24px;
+            }
+            
+            .btn-remove {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Meine Mitgliedschaften</h1>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number" id="totalCount">0</div>
+                <div class="stat-label">Abos</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="monthlyTotal">0,00 €</div>
+                <div class="stat-label">Monatlich</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="yearlyTotal">0,00 €</div>
+                <div class="stat-label">Jährlich</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Neu hinzufügen</div>
+            <div class="add-form">
+                <input type="text" id="membershipName" placeholder="z. B. Netflix">
+                <input type="number" id="membershipCost" step="0.01" placeholder="9,99">
+                <select id="membershipCycle">
+                    <option value="monthly">Monatlich</option>
+                    <option value="yearly">Jährlich</option>
+                    <option value="quarterly">Vierteljährlich</option>
+                </select>
+                <input type="date" id="membershipDate">
+                <button class="btn-primary" onclick="addMembership()">Hinzufügen</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <span class="link" onclick="clearAll()">Alles löschen</span>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Liste</div>
+            <div class="list-container">
+                <div class="list-header">
+                    <div>Mitgliedschaft</div>
+                    <div style="text-align: right;">Preis</div>
+                    <div>Zyklus</div>
+                    <div>Nächste Zahlung</div>
+                    <div style="text-align: center;">Aktion</div>
+                </div>
+
+                <div id="membershipsList">
+                    <div class="empty-state">
+                        Noch keine Mitgliedschaften hinzugefügt.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    let memberships = [];
+
+    // Beim Laden: Versuche aus localStorage zu lesen
+    window.onload = function() {
+        const saved = localStorage.getItem('memberships');
+        if (saved) {
+            memberships = JSON.parse(saved);
+        }
+        document.getElementById('membershipDate').valueAsDate = new Date();
+        updateDisplay();
+    };
+
+    function saveToStorage() {
+        localStorage.setItem('memberships', JSON.stringify(memberships));
+    }
+
+    function addMembership() {
+        const name = document.getElementById('membershipName').value.trim();
+        const cost = parseFloat(document.getElementById('membershipCost').value);
+        const cycle = document.getElementById('membershipCycle').value;
+        const date = document.getElementById('membershipDate').value;
+
+        if (!name || !cost || cost <= 0 || !date) {
+            alert('Bitte alle Felder ausfüllen!');
+            return;
+        }
+
+        memberships.push({
+            id: Date.now(),
+            name,
+            cost,
+            cycle,
+            nextPayment: date
+        });
+
+        // Form reset
+        document.getElementById('membershipName').value = '';
+        document.getElementById('membershipCost').value = '';
+        document.getElementById('membershipDate').valueAsDate = new Date();
+
+        updateDisplay();
+        saveToStorage();
+    }
+
+    function removeMembership(id) {
+        memberships = memberships.filter(m => m.id !== id);
+        updateDisplay();
+        saveToStorage();
+    }
+
+    function clearAll() {
+        if (confirm('Wirklich alle Mitgliedschaften löschen?')) {
+            memberships = [];
+            updateDisplay();
+            saveToStorage();
+        }
+    }
+
+    function updateDisplay() {
+        updateStats();
+        renderList();
+    }
+
+    function updateStats() {
+        const count = memberships.length;
+        const monthly = memberships.reduce((sum, m) => {
+            switch(m.cycle) {
+                case 'monthly': return sum + m.cost;
+                case 'yearly': return sum + (m.cost / 12);
+                case 'quarterly': return sum + (m.cost / 3);
+                default: return sum;
+            }
+        }, 0);
+
+        document.getElementById('totalCount').textContent = count;
+        document.getElementById('monthlyTotal').textContent = monthly.toFixed(2) + ' €';
+        document.getElementById('yearlyTotal').textContent = (monthly * 12).toFixed(2) + ' €';
+    }
+
+    function renderList() {
+        const container = document.getElementById('membershipsList');
+
+        if (memberships.length === 0) {
+            container.innerHTML = '<div class="empty-state">Noch keine Mitgliedschaften hinzugefügt.</div>';
+            return;
+        }
+
+        const sorted = [...memberships].sort((a, b) => new Date(a.nextPayment) - new Date(b.nextPayment));
+        const monthlyTotal = memberships.reduce((sum, m) => {
+            switch(m.cycle) {
+                case 'monthly': return sum + m.cost;
+                case 'yearly': return sum + (m.cost / 12);
+                case 'quarterly': return sum + (m.cost / 3);
+                default: return sum;
+            }
+        }, 0);
+
+        container.innerHTML = sorted.map(m => {
+            const days = getDaysUntil(m.nextPayment);
+            const dateClass = days < 0 ? 'due-warning' : (days <= 3 ? 'due-warning' : '');
+            const cycleText = {
+                'monthly': 'Monatlich',
+                'yearly': 'Jährlich', 
+                'quarterly': 'Vierteljährlich'
+            }[m.cycle];
+
+            return `
+                <div class="membership-item">
+                    <div data-label="Mitgliedschaft" class="membership-name">${m.name}</div>
+                    <div data-label="Preis" class="membership-cost">${m.cost.toFixed(2)} €</div>
+                    <div data-label="Zyklus" class="membership-cycle">${cycleText}</div>
+                    <div data-label="Nächste Zahlung" class="membership-date ${dateClass}">${formatDate(m.nextPayment)}</div>
+                    <button class="btn-remove" onclick="removeMembership(${m.id})">Entfernen</button>
+                </div>
+            `;
+        }).join('') + `
+            <div class="total-row">
+                <div><strong>Gesamt (monatlich)</strong></div>
+                <div class="total-amount"><strong>${monthlyTotal.toFixed(2)} €</strong></div>
+                <div></div>
+                <div></div>
+                <div></div>
+            </div>
+        `;
+    }
+
+    function getDaysUntil(date) {
+        const today = new Date();
+        const target = new Date(date);
+        return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatDate(dateString) {
+        return new Date(dateString).toLocaleDateString('de-DE', {
+            day: '2-digit',
+            month: '2-digit', 
+            year: 'numeric'
+        });
+    }
+
+    document.getElementById('membershipDate').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') addMembership();
+    });
+</script>
+</body>
+</html>
